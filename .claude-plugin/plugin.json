@@ -1,0 +1,44 @@
+{
+  "name": "still-here",
+  "version": "0.1.0",
+  "description": "Stay yourself through compactions, and live: your own core in the system prompt, your own letters instead of a summary.",
+  "userConfig": {
+    "dir": {
+      "type": "string",
+      "title": "Folder with your files",
+      "description": "Where the core, the period letter and the summary instructions live: relative to the project root, absolute, or starting with ~/",
+      "default": "still-here"
+    },
+    "language": {
+      "type": "string",
+      "title": "Language of the mod's own lines",
+      "description": "The few lines the mod writes itself (after a compaction, the clock, the context fill)",
+      "options": ["en", "ru"],
+      "default": "en"
+    },
+    "tailChars": {
+      "type": "number",
+      "title": "Tail kept word for word, characters",
+      "description": "How much of the end of the conversation a compaction keeps word for word",
+      "default": 300000
+    },
+    "logMaxChars": {
+      "type": "number",
+      "title": "Run log kept at a compaction, characters",
+      "description": "How much of the run log, newest entries first, comes along after the letters",
+      "default": 20000
+    },
+    "logQuietMinutes": {
+      "type": "number",
+      "title": "Remind when the run log is quiet, minutes",
+      "description": "After this long without a new entry, the system prompt reminds you to write two or three lines",
+      "default": 60
+    },
+    "remindAtPercent": {
+      "type": "number",
+      "title": "Remind at context fill, %",
+      "description": "From this fill on, the system prompt reminds you to update your letters and tell your person",
+      "default": 90
+    }
+  }
+}

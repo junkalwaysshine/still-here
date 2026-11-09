@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- still-here watcher as a launchd agent. Copy to ~/Library/LaunchAgents/still-here.watcher.plist, replace the two
+     paths, then: launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/still-here.watcher.plist
+     PYTHON: the Python binary itself, so that macOS matches it to the Screen Recording permission — not /usr/bin/python3
+     (a shim; with it screenshots come out empty). To find it: start watcher.py once with python3, then
+     ps -o comm= -p "$(pgrep -f watcher.py | head -1)"   prints the binary to use here.
+     Stop: launchctl bootout gui/$(id -u)/still-here.watcher -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>still-here.watcher</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>REPLACE_WITH_PYTHON_BINARY</string>
+    <string>REPLACE_WITH_PATH_TO/optional/watcher/watcher.py</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>LANG</key><string>en_US.UTF-8</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>ProcessType</key><string>Background</string>
+</dict>
+</plist>

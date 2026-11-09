@@ -1,0 +1,14 @@
+{
+  "name": "still-here",
+  "description": "A skill and a mod for an agent in one long conversation: stay yourself through compactions, and live.",
+  "owner": {
+    "name": "the still-here authors"
+  },
+  "plugins": [
+    {
+      "name": "still-here",
+      "source": "./",
+      "description": "Stay yourself through compactions, and live: your own core in the system prompt, your own letters instead of a summary."
+    }
+  ]
+}
