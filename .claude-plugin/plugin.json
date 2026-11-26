@@ -1,6 +1,6 @@
 {
   "name": "still-here",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Stay yourself through compactions, and live: your own core in the system prompt, your own letters instead of a summary.",
   "userConfig": {
     "dir": {

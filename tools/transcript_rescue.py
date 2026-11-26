@@ -303,7 +303,9 @@ def plan_tail(recs, order, s):
         u = recs[u]['p']
 
     def twin(x, y):
-        return recs[x]['mid'] and recs[x]['mid'] == recs[y]['mid'] and recs[x]['k'] == recs[y]['k']
+        # Parallel calls of one answer share a message id and kinds: only their call and result ids tell them apart.
+        return (recs[x]['mid'] and recs[x]['mid'] == recs[y]['mid'] and recs[x]['k'] == recs[y]['k']
+                and recs[x]['uses'] == recs[y]['uses'] and recs[x]['res'] == recs[y]['res'])
 
     n = len(b_list)
     i = next((i for i in range(len(old) - n + 1) if all(twin(old[i + j], b_list[n - 1 - j]) for j in range(n))), None)

@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import type { SessionMessage } from 'claude-code'
-import { dayLayer, midTurn, midTurnByRow, readMidLog, logSince, opening, ownCompaction, pairsOk, quietNote, resolveDir, seal, settings, size, takeTail } from './register'
+import { dayLayer, midTurn, midTurnByRow, readMidLog, logSince, opening, ownCompaction, pairsOk, quietNote, rebuildTail, resolveDir, seal, settings, size, takeTail } from './register'
 
 // A person's message, or a tool's result when `fromTool`; an assistant's answer.
 const u = (text: string, fromTool = false): SessionMessage => ({
@@ -327,4 +327,16 @@ test('the calls of one answer go back as one message, their results as the next,
   // as the engine reads them: no two assistant messages in a row, every call answered by the very next message
   expect(msgs.every((m, i) => m.role !== 'assistant' || msgs[i + 1]?.role !== 'assistant')).toBe(true)
   expect(msgs.every((m, i) => m.toolUses.every((c) => (msgs[i + 1]?.toolResults ?? []).some((r) => r.tool_use_id === c.tool_use_id)))).toBe(true)
+})
+
+// Parallel calls of one answer are written one by one, and a fast one's result may come between them:
+// call, call, result, call, result, result. Rebuilt apart, the engine read them as two answers and the tail broke.
+test('calls of one answer written apart around a result that came first stay one turn with all their results', async () => {
+  const c = (id: string) => ({ role: 'assistant', text: '', toolUses: [{ tool_use_id: id, tool: 'Bash', input: {}, text: 'ok' }] }) as unknown as SessionMessage
+  const rebuilt = rebuildTail(en, [u('hi'), c('x1'), c('x2'), tr('x1'), c('x3'), tr('x2'), tr('x3'), a('done')])
+  expect(pairsOk(rebuilt)).toBe(true)
+  expect(rebuilt.map((m) => `${m.role}:${m.toolUses.length}/${m.toolResults?.length ?? 0}`)).toEqual(['user:0/0', 'assistant:3/0', 'user:0/3', 'assistant:0/0'])
+  const apart = rebuildTail(en, [u('hi'), c('y1'), tr('y1'), c('y2'), tr('y2')]) // a new answer after every result came stays apart
+  expect(apart.map((m) => m.toolUses.length)).toEqual([0, 1, 0, 1, 0])
+  expect(pairsOk(apart)).toBe(true)
 })

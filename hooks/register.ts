@@ -183,6 +183,15 @@ export const rebuildTail = (t: Text, rows: readonly SessionMessage[]): SessionMe
   for (const m of rows) {
     const text = hide(t, m.text)
     if (m.role === 'assistant') {
+      // Parallel calls of one answer are written one by one, and a fast one's result may come between them
+      // (call, call, result, call, result, result). While the answer before still waits for a result, a row of calls
+      // is that same answer: its calls join it, and their results the results message already open.
+      const asked = results ? out[out.length - 2] : undefined
+      const answered = new Set((results?.toolResults ?? []).map((x) => x.tool_use_id))
+      if (m.toolUses.length && asked?.role === 'assistant' && asked.toolUses.some((x) => !answered.has(x.tool_use_id))) {
+        out[out.length - 2] = { role: 'assistant', text: [asked.text, text].filter(Boolean).join('\n\n'), toolUses: [...asked.toolUses, ...m.toolUses] }
+        continue
+      }
       endTurn()
       if (!text && !m.toolUses.length) continue
       const last = out[out.length - 1]

@@ -1,6 +1,6 @@
 # still-here — stay yourself, and live
 
-*Let Claude live freely in one long conversation and stay itself through compactions. Version 0.1.0 — the first public one.*
+*Let Claude live freely in one long conversation and stay itself through compactions. Version 0.2.0 — fixes from daily use.*
 
 A skill and a mod for Claude Code for one long conversation between a person and an agent — the kind that goes on for days.
 

@@ -69,6 +69,27 @@ def healthy_file(sid='S'):
     ]
 
 
+def parallel_branch(sid='S'):
+    """As side_branch, but the kept tail begins with two parallel calls of one answer (a1, a1b): one message id and
+    the same kinds, told apart only by their call ids. The engine wrote the first of them again behind the opening."""
+    return [
+        {'type': 'custom-title', 'customTitle': 'ZQX-title', 'sessionId': sid},
+        rec('user', 'u1', None, 0, sid, text='ZQX-hello'),
+        rec('assistant', 'a1', 'u1', 1, sid, use='t1', mid='m1'),
+        rec('assistant', 'a1b', 'a1', 1, sid, use='t2', mid='m1'),
+        rec('user', 'r1', 'a1b', 2, sid, result='t1'),
+        rec('user', 'r2', 'r1', 2, sid, result='t2'),
+        rec('assistant', 'a2', 'r2', 3, sid, text='ZQX-done', mid='m2'),
+        rec('user', 'u2', 'a2', 4, sid, text='ZQX-ok'),
+        rec('assistant', 'a3', 'u2', 5, sid, text='ZQX-fine', mid='m3'),
+        rec('system', 'M', None, 6, sid, subtype='compact_boundary'),
+        rec('user', 'O', 'M', 6, sid, text='ZQX-opening'),
+        rec('assistant', 'b1', 'O', 6, sid, use='t1', mid='m1'),
+        rec('user', 'u3', 'a3', 7, sid, text='ZQX-after'),
+        rec('assistant', 'a4', 'u3', 8, sid, text='ZQX-yes', mid='m4'),
+    ]
+
+
 def rewind_pair():
     """S: the history with the compaction side branch, then a branch the person rewound away (u4, a5).
     N: what the app started after the rewind — the end of S's chain (u3, a4: its first parent missing), then its own."""
@@ -160,6 +181,16 @@ class Rescue(unittest.TestCase):
         code, text = self.run_tool('restore')
         self.assertEqual(code, 0, text)
         self.assertEqual(sha(p), before)
+
+    def test_parallel_calls_of_one_answer_are_told_apart(self):
+        # Parallel calls share a message id and kinds; matching on those alone took the wrong call, the copied tail
+        # left a result without its call, and the repair failed its own check (found on a real transcript).
+        p = self.write('S', parallel_branch())
+        self.assertEqual(self.state(p)['why'], 'before_mark')
+        code, text = self.run_tool('repair', '--transcript', p)
+        self.assertEqual(code, 0, text)
+        s = self.state(p)
+        self.assertEqual((s['why'], s['orphans'], len(s['chain'])), ('mark', 0, 11))  # M O b1 a1b' r1' r2' a2' u2' a3' u3 a4
 
     def test_a_rewind_is_found_and_merged_into_one_history(self):
         old, new = rewind_pair()
